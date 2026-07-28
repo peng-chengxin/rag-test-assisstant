@@ -1,5 +1,9 @@
 import os
-os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"
+from dotenv import load_dotenv
+
+load_dotenv()
+
+os.environ["HF_ENDPOINT"] = os.environ.get("HF_ENDPOINT", "https://hf-mirror.com")
 
 import chromadb
 import json
@@ -72,8 +76,10 @@ def build_prompt(context: str, question: str) -> str:
 
 
 # ========== 初始化 ChromaDB ==========
+COLLECTION_NAME = "test_knowledge"
+
 client = chromadb.PersistentClient(path="./test_knowledge_db")
-collection = client.get_or_create_collection(name="api_test_docs")
+collection = client.get_or_create_collection(name=COLLECTION_NAME)
 
 
 def ask(question):

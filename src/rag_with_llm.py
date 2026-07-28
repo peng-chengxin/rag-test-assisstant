@@ -1,32 +1,32 @@
 import os
-os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"
+from dotenv import load_dotenv
 
-LLM_PROVIDER = "siliconflow" 
+load_dotenv()
 
-SILICONFLOW_API_KEY = "REDACTED"  
-SILICONFLOW_MODEL = "Qwen/Qwen2.5-7B-Instruct"
+os.environ["HF_ENDPOINT"] = os.environ.get("HF_ENDPOINT", "https://hf-mirror.com")
 
-ZHIPU_API_KEY = ""
-ZHIPU_MODEL = "glm-4-flash"  
+LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "siliconflow")
 
-OPENAI_API_KEY = ""
-OPENAI_MODEL = "gpt-3.5-turbo"
+SILICONFLOW_API_KEY = os.environ.get("SILICONFLOW_API_KEY", "")
+SILICONFLOW_MODEL = os.environ.get("SILICONFLOW_MODEL", "Qwen/Qwen2.5-7B-Instruct")
 
-DEEPSEEK_API_KEY = ""
-DEEPSEEK_MODEL = "deepseek-chat"
+ZHIPU_API_KEY = os.environ.get("ZHIPU_API_KEY", "")
+ZHIPU_MODEL = os.environ.get("ZHIPU_MODEL", "glm-4-flash")
 
-TONGYI_API_KEY = ""
-TONGYI_MODEL = "qwen-turbo"
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-3.5-turbo")
 
-CHROMA_PATH = r"C:\Users\24619\Desktop\rag_test_assistant\test_knowledge_db"
+DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
+DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat")
 
+TONGYI_API_KEY = os.environ.get("TONGYI_API_KEY", "")
+TONGYI_MODEL = os.environ.get("TONGYI_MODEL", "qwen-turbo")
 
-EMBEDDING_MODEL = "all-MiniLM-L6-v2"
+CHROMA_PATH = os.environ.get("CHROMA_PATH", "./test_knowledge_db")
 
-TOP_K = 3  
+EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
+TOP_K = int(os.environ.get("TOP_K", 3))
 
-
-import os
 import chromadb
 from sentence_transformers import SentenceTransformer
 import requests
@@ -36,39 +36,44 @@ import json
 def get_llm_config():
     """根据选择的提供商返回配置"""
     if LLM_PROVIDER == "siliconflow":
+        api_key = SILICONFLOW_API_KEY
         return {
-            "api_key": SILICONFLOW_API_KEY,
+            "api_key": api_key,
             "model": SILICONFLOW_MODEL,
             "url": "https://api.siliconflow.cn/v1/chat/completions",
-            "headers": {"Authorization": f"Bearer {SILICONFLOW_API_KEY}"}
+            "headers": {"Authorization": f"Bearer {api_key}"}
         }
     if LLM_PROVIDER == "zhipu":
+        api_key = ZHIPU_API_KEY
         return {
-            "api_key": ZHIPU_API_KEY,
+            "api_key": api_key,
             "model": ZHIPU_MODEL,
             "url": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
-            "headers": {"Authorization": f"Bearer {ZHIPU_API_KEY}"}
+            "headers": {"Authorization": f"Bearer {api_key}"}
         }
     elif LLM_PROVIDER == "openai":
+        api_key = OPENAI_API_KEY
         return {
-            "api_key": OPENAI_API_KEY,
+            "api_key": api_key,
             "model": OPENAI_MODEL,
             "url": "https://api.openai.com/v1/chat/completions",
-            "headers": {"Authorization": f"Bearer {OPENAI_API_KEY}"}
+            "headers": {"Authorization": f"Bearer {api_key}"}
         }
     elif LLM_PROVIDER == "deepseek":
+        api_key = DEEPSEEK_API_KEY
         return {
-            "api_key": DEEPSEEK_API_KEY,
+            "api_key": api_key,
             "model": DEEPSEEK_MODEL,
             "url": "https://api.deepseek.com/v1/chat/completions",
-            "headers": {"Authorization": f"Bearer {DEEPSEEK_API_KEY}"}
+            "headers": {"Authorization": f"Bearer {api_key}"}
         }
     elif LLM_PROVIDER == "tongyi":
+        api_key = TONGYI_API_KEY
         return {
-            "api_key": TONGYI_API_KEY,
+            "api_key": api_key,
             "model": TONGYI_MODEL,
             "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation",
-            "headers": {"Authorization": f"Bearer {TONGYI_API_KEY}"}
+            "headers": {"Authorization": f"Bearer {api_key}"}
         }
     else:
         raise ValueError(f"不支持的 LLM 提供商: {LLM_PROVIDER}")
@@ -77,6 +82,8 @@ def get_llm_config():
 def ask_llm(question, context):
     """调用 LLM 生成回答"""
     config = get_llm_config()
+    if not config["api_key"]:
+        return "【LLM 调用失败】未配置 API Key，请设置环境变量后再试。"
     
     # 构建提示词
     prompt = f"""你是一个软件测试专家。请根据以下参考资料，回答用户的问题。
@@ -129,22 +136,31 @@ def ask_llm(question, context):
 
 def query_knowledge(question):
     """检索知识库"""
-
-    print("正在加载嵌入模型...")
-    embedder = SentenceTransformer(EMBEDDING_MODEL)
-    
-    print("正在连接知识库...")
-    client = chromadb.PersistentClient(path=CHROMA_PATH)
-    collection = client.get_collection("test_knowledge")
-    
-    query_embedding = embedder.encode(question).tolist()
-    
-    results = collection.query(
-        query_embeddings=[query_embedding],
-        n_results=TOP_K
-    )
-    
-    return results
+    try:
+        print("正在加载嵌入模型...")
+        embedder = SentenceTransformer(EMBEDDING_MODEL)
+        
+        print("正在连接知识库...")
+        client = chromadb.PersistentClient(path=CHROMA_PATH)
+        collection = client.get_collection("test_knowledge")
+        
+        query_embedding = embedder.encode(question).tolist()
+        
+        results = collection.query(
+            query_embeddings=[query_embedding],
+            n_results=TOP_K
+        )
+        
+        return results
+    except Exception as e:
+        print(f"【检索失败】{str(e)}")
+        # 返回空结构，避免主流程崩溃
+        return {
+            "documents": [[]],
+            "distances": [[]],
+            "metadatas": [[]],
+            "ids": [[]]
+        }
 
 
 def main():

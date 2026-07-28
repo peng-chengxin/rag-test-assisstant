@@ -1,9 +1,14 @@
 import os
-os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"
+from dotenv import load_dotenv
 
-print(os.environ.get("HF_ENDPOINT"))
+load_dotenv()
+
+os.environ["HF_ENDPOINT"] = os.environ.get("HF_ENDPOINT", "https://hf-mirror.com")
+
 import chromadb
 from chromadb.utils import embedding_functions
+
+print(os.environ.get("HF_ENDPOINT"))
 
 client = chromadb.PersistentClient(path="./test_knowledge_db")
 
@@ -11,8 +16,9 @@ embedding_func = embedding_functions.SentenceTransformerEmbeddingFunction(
     model_name="all-MiniLM-L6-v2"
 )
 
+collection_name = "test_knowledge"
 collection = client.get_or_create_collection(
-    name="test_knowledge",
+    name=collection_name,
     embedding_function=embedding_func
 )
 
@@ -226,13 +232,7 @@ Mock测试：基于文档生成Mock服务，前后端并行开发
 附件：测试日志、截图、性能报告"""
 ]
 
-ids = [
-    "string-001", "string-002", "string-003", "string-004", "string-005",
-    "idempotency-001", "api-test-001", "token-001", "boundary-001", "equivalence-001",
-    "performance-001", "automation-001", "testcase-001", "database-001", "security-001",
-    "mobile-001", "api-chain-001", "log-001", "cicd-001", "bug-001",
-    "ai-test-001", "shift-001", "api-doc-001", "compatibility-001", "report-001"
-]
+ids = [f"doc_{i:03d}" for i in range(len(documents))]
 
 metadatas = [
     {"category": "接口测试", "difficulty": "初级"},
@@ -262,12 +262,13 @@ metadatas = [
     {"category": "测试管理", "difficulty": "初级"}
 ]
 
-ids = [f"doc_{i}" for i in range(len(documents))]  
-
-collection.add(
-    documents=documents,      
-    metadatas=metadatas, 
-    ids=ids
-)
-
-print(f"完成！存入 {len(documents)} 条知识")
+try:
+    collection.add(
+        documents=documents,
+        metadatas=metadatas,
+        ids=ids
+    )
+    print(f"完成！存入 {len(documents)} 条知识")
+except Exception as e:
+    print(f"【入库失败】{str(e)}")
+    print("常见原因：1. 已有同名不同维度的 collection 2. ids 与已有记录冲突")
