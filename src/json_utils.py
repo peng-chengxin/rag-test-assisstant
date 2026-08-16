@@ -25,15 +25,15 @@ def story_to_json(story: str, extra: dict = None) -> str:
 
 
 # ========== 使用示例 ==========
+if __name__ == "__main__":
+    # 基础用法
+    user_story = "县级光伏补贴政策怎么申请"
+    json_output = story_to_json(user_story)
+    print(json_output)
 
-# 基础用法
-user_story = "县级光伏补贴政策怎么申请"
-json_output = story_to_json(user_story)
-print(json_output)
-
-# 带附加信息
-json_output = story_to_json(
-    story="县级光伏补贴政策怎么申请",
-    extra={"source": "web", "time": "2024-06-07"}
-)
-print(json_output)
+    # 带附加信息
+    json_output = story_to_json(
+        story="县级光伏补贴政策怎么申请",
+        extra={"source": "web", "time": "2024-06-07"}
+    )
+    print(json_output)

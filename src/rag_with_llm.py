@@ -86,7 +86,7 @@ def ask_llm(question, context):
         return "【LLM 调用失败】未配置 API Key，请设置环境变量后再试。"
     
     # 构建提示词
-    prompt = f"""你是一位金融合规专家。请严格根据以下参考资料，用中文回答用户的问题。
+    prompt = f"""你是一位测试专家。请严格根据以下参考资料，用中文回答用户的问题。
 
 参考资料：
 {context}
@@ -100,7 +100,7 @@ def ask_llm(question, context):
             "model": config["model"],
             "input": {
                 "messages": [
-                    {"role": "system", "content": "你是一位金融合规专家"},
+                    {"role": "system", "content": "你是一位测试专家"},
                     {"role": "user", "content": prompt}
                 ]
             }
@@ -109,7 +109,7 @@ def ask_llm(question, context):
         payload = {
             "model": config["model"],
             "messages": [
-                {"role": "system", "content": "你是一位金融合规专家"},
+                {"role": "system", "content": "你是一位测试专家"},
                 {"role": "user", "content": prompt}
             ],
             "temperature": 0.7

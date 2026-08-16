@@ -132,9 +132,10 @@ def ask(question):
 
 
 # ========== 主循环 ==========
-print("RAG 测试助手已启动，输入 'exit' 退出：")
-while True:
-    q = input("\n你的问题: ")
-    if q.lower() == 'exit':
-        break
-    ask(q)
+if __name__ == "__main__":
+    print("RAG 测试助手已启动，输入 'exit' 退出：")
+    while True:
+        q = input("\n你的问题: ")
+        if q.lower() == 'exit':
+            break
+        ask(q)

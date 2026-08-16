@@ -1,10 +1,12 @@
 # rag-test-assistant
 
-一个基于 RAG（检索增强生成）的金融合规知识助手，使用 ChromaDB 作为向量数据库，支持本地 Embedding 检索与多家 LLM 生成回答。
+![CI](https://github.com/peng-chengxin/rag-test-assistant/actions/workflows/ci.yml/badge.svg)
+
+一个基于 RAG（检索增强生成）的测试知识助手，使用 ChromaDB 作为向量数据库，支持本地 Embedding 检索与多家 LLM 生成回答。
 
 ## 功能特性
 
-- **本地知识库构建**：使用 `build_knowledge.py` 将金融合规知识写入 ChromaDB 向量库（当前预置为示例数据，实际使用时替换为合规文档）。
+- **本地知识库构建**：使用 `build_knowledge.py` 将测试知识写入 ChromaDB 向量库（当前预置为示例数据，实际使用时替换为合规文档）。
 - **向量检索**：基于 `sentence-transformers`（BAAI/bge-large-zh-v1.5）对问题进行语义检索，返回最相关的合规知识片段。
 - **Prompt 构建**：自动拼接检索上下文与系统提示词，输出可直接喂给 LLM 的标准 Prompt。
 - **LLM 多供应商支持**：支持 SiliconFlow、智谱、OpenAI、DeepSeek、通义千问等 API。
@@ -14,7 +16,7 @@
 ## 项目结构
 ```
 rag-test-assistant/
-├── build_knowledge.py          # 构建本地金融合规知识库（示例数据）
+├── build_knowledge.py          # 构建本地测试知识库（示例数据）
 ├── requirements.txt            # Python 依赖
 ├── src/
 │   ├── query_rag.py            # 仅检索 + Prompt/JSON 输出（无需 LLM API Key）
@@ -118,6 +120,16 @@ python src/rag_with_llm.py
 ```bash
 pytest tests/
 ```
+
+本地运行 `pytest` 时：
+- 不依赖 LLM API Key 的用例（环境检查、检索层、负向测试）会正常执行。
+- 需要 LLM API Key 的用例（生成层、端到端）会在未配置 Key 时自动跳过。
+
+### CI/CD
+
+项目已接入 GitHub Actions。每次 `push` 到 `main` 分支或针对 `main` 的 `pull_request` 都会自动触发 CI，依次在多版本 Python（3.10 / 3.11 / 3.12）环境下安装依赖并运行 `pytest`。
+
+CI 运行结果见仓库顶部的徽章，详细日志可在 **Actions** 标签页查看。
 
 ### RAG 系统完整测试套件
 

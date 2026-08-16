@@ -1,5 +1,5 @@
 import os
-os.environ["HF_ENDPOINT"] = "https://hf-mirror.com"
+os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
 
 """
 RAG 系统完整测试套件
@@ -11,6 +11,8 @@ import os
 import sys
 import time
 import traceback
+
+import pytest
 import requests
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -90,9 +92,8 @@ def test_environment():
         print_pass("LLM API Key已配置: " + masked_key)
         passed += 1
     else:
-        print_fail("LLM API Key未配置！请设置环境变量 DEEPSEEK_API_KEY")
+        print_warn("LLM API Key未配置，CI 环境将跳过 LLM 相关测试")
         print_info("设置方法: $env:DEEPSEEK_API_KEY=\"your-key\" (PowerShell)")
-        failed += 1
 
     try:
         os.makedirs(CONFIG["chroma_db_path"], exist_ok=True)
@@ -107,6 +108,7 @@ def test_environment():
 
 # ==================== 2. 检索层测试 ====================
 
+@pytest.mark.slow  # 需要下载 Embedding 模型，CI 默认跳过，可手动运行：pytest -m slow
 def test_retrieval():
     print_header("2. 检索层测试")
     passed = 0
@@ -180,6 +182,10 @@ def test_retrieval():
 
 # ==================== 3. 生成层测试 ====================
 
+@pytest.mark.skipif(
+    not CONFIG["llm_api_key"],
+    reason="需要配置 DEEPSEEK_API_KEY 环境变量"
+)
 def test_generation():
     print_header("3. 生成层测试")
     passed = 0
@@ -281,6 +287,10 @@ def test_generation():
 
 # ==================== 4. 端到端测试 ====================
 
+@pytest.mark.skipif(
+    not CONFIG["llm_api_key"],
+    reason="需要配置 DEEPSEEK_API_KEY 环境变量"
+)
 def test_end_to_end():
     print_header("4. 端到端测试")
     passed = 0

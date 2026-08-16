@@ -33,7 +33,7 @@ def test_database_connection(db_connection):
 def test_div_zhengshu():
     assert divide(4,2)==2
 def test_div_xiaoshu():
-    assert divide(3,2)==1.1
+    assert divide(3,2)==1.5
 
 
 

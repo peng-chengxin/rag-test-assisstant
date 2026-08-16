@@ -1,0 +1,15 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.5, pytest-9.0.3, pluggy-1.6.0 -- D:\python\python.exe
+cachedir: .pytest_cache
+rootdir: D:\用户文件\桌面\rag_test_assistant
+configfile: pytest.ini
+testpaths: tests
+plugins: anyio-4.13.0
+collecting ... collected 9 items
+
+tests/test_lianxi.py::test_divide_by_zero PASSED                         [ 11%]
+tests/test_lianxi.py::test_database_connection PASSED                    [ 22%]
+tests/test_lianxi.py::test_div_zhengshu PASSED                           [ 33%]
+tests/test_lianxi.py::test_div_xiaoshu PASSED                            [ 44%]
+tests/test_rag.py::test_environment PASSED                               [ 55%]
+tests/test_rag.py::test_retrieval 
