@@ -1,7 +1,5 @@
 # rag-test-assistant
 
-![CI](https://github.com/peng-chengxin/rag-test-assistant/actions/workflows/ci.yml/badge.svg)
-
 一个基于 RAG（检索增强生成）的测试知识助手，使用 ChromaDB 作为向量数据库，支持本地 Embedding 检索与多家 LLM 生成回答。
 
 ## 功能特性
