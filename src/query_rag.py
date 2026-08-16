@@ -7,6 +7,7 @@ os.environ["HF_ENDPOINT"] = os.environ.get("HF_ENDPOINT", "https://hf-mirror.com
 
 import chromadb
 import json
+from chromadb.utils import embedding_functions
 
 def story_to_json(story: str, context: str = None, extra: dict = None) -> str:
     """
@@ -54,7 +55,7 @@ def build_prompt(context: str, question: str) -> str:
     context = context.replace('"""', '"')
     
     return f"""<<||<|system|>
-你是一个专业的软件测试知识助手。请严格基于参考信息回答问题，禁止编造。
+你是一个专业的金融合规知识助手。请严格基于参考信息回答问题，禁止编造。
 
 <<||<|reference|>
 {context}
@@ -77,9 +78,19 @@ def build_prompt(context: str, question: str) -> str:
 
 # ========== 初始化 ChromaDB ==========
 COLLECTION_NAME = "test_knowledge"
+EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "BAAI/bge-large-zh-v1.5")
 
 client = chromadb.PersistentClient(path="./test_knowledge_db")
-collection = client.get_or_create_collection(name=COLLECTION_NAME)
+
+embedding_func = embedding_functions.SentenceTransformerEmbeddingFunction(
+    model_name=EMBEDDING_MODEL,
+    device="cpu"  # MVP 阶段默认 CPU；GPU 环境可改为 cuda
+)
+
+collection = client.get_or_create_collection(
+    name=COLLECTION_NAME,
+    embedding_function=embedding_func
+)
 
 
 def ask(question):

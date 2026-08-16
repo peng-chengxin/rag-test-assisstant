@@ -5,7 +5,7 @@ load_dotenv()
 
 os.environ["HF_ENDPOINT"] = os.environ.get("HF_ENDPOINT", "https://hf-mirror.com")
 
-LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "siliconflow")
+LLM_PROVIDER = os.environ.get("LLM_PROVIDER", "deepseek")
 
 SILICONFLOW_API_KEY = os.environ.get("SILICONFLOW_API_KEY", "")
 SILICONFLOW_MODEL = os.environ.get("SILICONFLOW_MODEL", "Qwen/Qwen2.5-7B-Instruct")
@@ -14,7 +14,7 @@ ZHIPU_API_KEY = os.environ.get("ZHIPU_API_KEY", "")
 ZHIPU_MODEL = os.environ.get("ZHIPU_MODEL", "glm-4-flash")
 
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
-OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-3.5-turbo")
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o")
 
 DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
 DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat")
@@ -24,7 +24,7 @@ TONGYI_MODEL = os.environ.get("TONGYI_MODEL", "qwen-turbo")
 
 CHROMA_PATH = os.environ.get("CHROMA_PATH", "./test_knowledge_db")
 
-EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
+EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "BAAI/bge-large-zh-v1.5")
 TOP_K = int(os.environ.get("TOP_K", 3))
 
 import chromadb
@@ -86,21 +86,21 @@ def ask_llm(question, context):
         return "【LLM 调用失败】未配置 API Key，请设置环境变量后再试。"
     
     # 构建提示词
-    prompt = f"""你是一个软件测试专家。请根据以下参考资料，回答用户的问题。
+    prompt = f"""你是一位金融合规专家。请严格根据以下参考资料，用中文回答用户的问题。
 
 参考资料：
 {context}
 
 用户问题：{question}
 
-请用中文回答，简洁明了。"""
+请用中文回答，简洁明了。如果参考资料不足，请明确说明"根据现有资料无法确定"，禁止编造任何法规、条款或案例。"""
 
     if LLM_PROVIDER == "tongyi":
         payload = {
             "model": config["model"],
             "input": {
                 "messages": [
-                    {"role": "system", "content": "你是一个软件测试专家"},
+                    {"role": "system", "content": "你是一位金融合规专家"},
                     {"role": "user", "content": prompt}
                 ]
             }
@@ -109,7 +109,7 @@ def ask_llm(question, context):
         payload = {
             "model": config["model"],
             "messages": [
-                {"role": "system", "content": "你是一个软件测试专家"},
+                {"role": "system", "content": "你是一位金融合规专家"},
                 {"role": "user", "content": prompt}
             ],
             "temperature": 0.7

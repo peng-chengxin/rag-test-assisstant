@@ -3,6 +3,8 @@ RAG 测试数据与知识库初始化模块
 文件名: test_data.py
 """
 
+import os
+
 TEST_KNOWLEDGE = [
     {
         "id": "doc_001",
@@ -132,8 +134,9 @@ def init_test_collection(client, collection_name="test_knowledge"):
     import chromadb
     from sentence_transformers import SentenceTransformer
 
-    print("加载嵌入模型...")
-    model = SentenceTransformer("all-MiniLM-L6-v2")
+    embedding_model = os.environ.get("EMBEDDING_MODEL", "BAAI/bge-large-zh-v1.5")
+    print(f"加载嵌入模型: {embedding_model}...")
+    model = SentenceTransformer(embedding_model)
 
     try:
         client.delete_collection(name=collection_name)

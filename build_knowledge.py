@@ -10,10 +10,14 @@ from chromadb.utils import embedding_functions
 
 print(os.environ.get("HF_ENDPOINT"))
 
+EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "BAAI/bge-large-zh-v1.5")
+print(f"使用嵌入模型: {EMBEDDING_MODEL}")
+
 client = chromadb.PersistentClient(path="./test_knowledge_db")
 
 embedding_func = embedding_functions.SentenceTransformerEmbeddingFunction(
-    model_name="all-MiniLM-L6-v2"
+    model_name=EMBEDDING_MODEL,
+    device="cpu"  # 金融合规 MVP 阶段默认 CPU；如有 GPU 可改为 cuda
 )
 
 collection_name = "test_knowledge"

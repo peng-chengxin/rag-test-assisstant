@@ -1,11 +1,11 @@
 # rag-test-assistant
 
-一个基于 RAG（检索增强生成）的软件测试知识助手，使用 ChromaDB 作为向量数据库，支持本地 Embedding 检索与多家 LLM 生成回答。
+一个基于 RAG（检索增强生成）的金融合规知识助手，使用 ChromaDB 作为向量数据库，支持本地 Embedding 检索与多家 LLM 生成回答。
 
 ## 功能特性
 
-- **本地知识库构建**：使用 `build_knowledge.py` 将测试知识写入 ChromaDB 向量库。
-- **向量检索**：基于 `sentence-transformers` 对问题进行语义检索，返回最相关的测试知识片段。
+- **本地知识库构建**：使用 `build_knowledge.py` 将金融合规知识写入 ChromaDB 向量库（当前预置为示例数据，实际使用时替换为合规文档）。
+- **向量检索**：基于 `sentence-transformers`（BAAI/bge-large-zh-v1.5）对问题进行语义检索，返回最相关的合规知识片段。
 - **Prompt 构建**：自动拼接检索上下文与系统提示词，输出可直接喂给 LLM 的标准 Prompt。
 - **LLM 多供应商支持**：支持 SiliconFlow、智谱、OpenAI、DeepSeek、通义千问等 API。
 - **JSON 输出**：将用户输入、检索上下文与元数据导出为结构化 JSON，便于下游系统解析。
@@ -14,7 +14,7 @@
 ## 项目结构
 ```
 rag-test-assistant/
-├── build_knowledge.py          # 构建本地测试知识库
+├── build_knowledge.py          # 构建本地金融合规知识库（示例数据）
 ├── requirements.txt            # Python 依赖
 ├── src/
 │   ├── query_rag.py            # 仅检索 + Prompt/JSON 输出（无需 LLM API Key）
@@ -41,7 +41,7 @@ rag-test-assistant/
 pip install -r requirements.txt
 ```
 
-首次运行会自动下载 Embedding 模型 `all-MiniLM-L6-v2`，可通过环境变量 `HF_ENDPOINT` 切换镜像源。
+首次运行会自动下载 Embedding 模型 `BAAI/bge-large-zh-v1.5`（约 1.2GB），可通过环境变量 `HF_ENDPOINT` 切换镜像源，也可通过 `EMBEDDING_MODEL` 指定其他 bge 模型。
 
 ## 配置
 
@@ -50,21 +50,29 @@ pip install -r requirements.txt
 | 变量名 | 说明 | 默认值 |
 |--------|------|--------|
 | `HF_ENDPOINT` | HuggingFace 镜像地址 | `https://hf-mirror.com` |
-| `LLM_PROVIDER` | LLM 供应商 | `siliconflow` |
+| `LLM_PROVIDER` | LLM 供应商 | `deepseek` |
 | `SILICONFLOW_API_KEY` | SiliconFlow API Key | - |
+| `SILICONFLOW_MODEL` | SiliconFlow 模型 | `Qwen/Qwen2.5-7B-Instruct` |
 | `ZHIPU_API_KEY` | 智谱 API Key | - |
+| `ZHIPU_MODEL` | 智谱模型 | `glm-4-flash` |
 | `OPENAI_API_KEY` | OpenAI API Key | - |
+| `OPENAI_MODEL` | OpenAI 模型（英文监管文件推荐） | `gpt-4o` |
 | `DEEPSEEK_API_KEY` | DeepSeek API Key | - |
+| `DEEPSEEK_MODEL` | DeepSeek 模型（默认中文金融合规） | `deepseek-chat` |
 | `TONGYI_API_KEY` | 通义千问 API Key | - |
+| `TONGYI_MODEL` | 通义千问模型 | `qwen-turbo` |
 | `CHROMA_PATH` | ChromaDB 持久化路径 | `./test_knowledge_db` |
-| `EMBEDDING_MODEL` | Embedding 模型名 | `all-MiniLM-L6-v2` |
+| `EMBEDDING_MODEL` | Embedding 模型名 | `BAAI/bge-large-zh-v1.5` |
 | `TOP_K` | 检索返回片段数量 | `3` |
 
 示例 `.env`：
 
 ```env
-SILICONFLOW_API_KEY=your-key-here
-LLM_PROVIDER=siliconflow
+DEEPSEEK_API_KEY=your-key-here
+LLM_PROVIDER=deepseek
+# 英文监管文件可切换为 openai/gpt-4o
+# OPENAI_API_KEY=your-openai-key
+# LLM_PROVIDER=openai
 ```
 
 ## 使用
@@ -75,7 +83,7 @@ LLM_PROVIDER=siliconflow
 python build_knowledge.py
 ```
 
-运行后会将 `build_knowledge.py` 中预置的测试知识写入 `./test_knowledge_db`。
+运行后会将 `build_knowledge.py` 中预置的示例知识写入 `./test_knowledge_db`。
 
 ### 2. 仅检索 + 生成 Prompt
 

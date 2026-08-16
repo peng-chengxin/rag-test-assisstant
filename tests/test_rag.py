@@ -18,10 +18,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 CONFIG = {
     "chroma_db_path": "./chroma_db_test",
     "collection_name": "test_knowledge",
-    "model_name": "all-MiniLM-L6-v2",
-    "llm_api_key": os.environ.get("SILICONFLOW_API_KEY", ""),
-    "llm_api_url": "https://api.siliconflow.cn/v1/chat/completions",
-    "llm_model": "Qwen/Qwen2.5-7B-Instruct",
+    "model_name": os.environ.get("EMBEDDING_MODEL", "BAAI/bge-large-zh-v1.5"),
+    "llm_api_key": os.environ.get("DEEPSEEK_API_KEY", ""),
+    "llm_api_url": "https://api.deepseek.com/v1/chat/completions",
+    "llm_model": os.environ.get("DEEPSEEK_MODEL", "deepseek-chat"),
     "max_distance": 1.5,
     "max_response_time": 30,
     "min_keyword_hits": 2,
@@ -90,8 +90,8 @@ def test_environment():
         print_pass("LLM API Key已配置: " + masked_key)
         passed += 1
     else:
-        print_fail("LLM API Key未配置！请设置环境变量 SILICONFLOW_API_KEY")
-        print_info("设置方法: $env:SILICONFLOW_API_KEY=\"your-key\" (PowerShell)")
+        print_fail("LLM API Key未配置！请设置环境变量 DEEPSEEK_API_KEY")
+        print_info("设置方法: $env:DEEPSEEK_API_KEY=\"your-key\" (PowerShell)")
         failed += 1
 
     try:
