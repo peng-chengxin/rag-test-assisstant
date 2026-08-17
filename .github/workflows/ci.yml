@@ -42,4 +42,4 @@ jobs:
       - name: Run tests
         env:
           HF_ENDPOINT: https://huggingface.co
-        run: pytest
+        run: pytest --cov=src --cov-report=term-missing

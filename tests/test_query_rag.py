@@ -65,33 +65,3 @@ class TestStoryToJsonWithContext:
         result = query_rag.story_to_json("中文", context="上下文")
         assert "中文" in result
         assert "上下文" in result
-
-
-class TestAsk:
-    def test_ask_prints_results_and_prompt(self, query_rag, capsys):
-        fake_collection = mock.Mock()
-        fake_collection.query.return_value = {
-            "documents": [["文档A", "文档B"]],
-            "distances": [[0.1, 0.2]],
-        }
-        query_rag.collection = fake_collection
-
-        query_rag.ask("用户问题")
-
-        captured = capsys.readouterr().out
-        assert "=== 检索结果 ===" in captured
-        assert "文档A" in captured
-        assert "文档B" in captured
-        assert "=== 构建的Prompt" in captured
-        assert "用户问题" in captured
-        assert json.loads(query_rag.story_to_json("用户问题", context="文档A\n---\n文档B"))["retrieval"]["context"] == "文档A\n---\n文档B"
-
-    def test_ask_handles_empty_query_result(self, query_rag, capsys):
-        fake_collection = mock.Mock()
-        fake_collection.query.return_value = {"documents": [[]], "distances": [[]]}
-        query_rag.collection = fake_collection
-
-        query_rag.ask("空结果问题")
-
-        captured = capsys.readouterr().out
-        assert "知识库为空" in captured

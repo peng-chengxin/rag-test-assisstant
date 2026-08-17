@@ -1,4 +1,4 @@
-﻿# ChromaDB 数据库文件（自动生成，无需版本控制）
+# ChromaDB 数据库文件（自动生成，无需版本控制）
 chroma_db_test/
 test_knowledge_db/
 *.sqlite3
@@ -17,3 +17,8 @@ venv/
 # IDE
 .vscode/
 .idea/
+
+# 测试覆盖率报告
+.coverage
+coverage.xml
+htmlcov/

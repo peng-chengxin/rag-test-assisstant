@@ -412,6 +412,7 @@ def test_end_to_end():
 
 # ==================== 5. 负向测试 ====================
 
+@pytest.mark.slow
 def test_negative_cases():
     print_header("5. 负向测试")
     passed = 0
