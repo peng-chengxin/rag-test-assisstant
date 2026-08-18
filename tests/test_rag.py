@@ -127,7 +127,7 @@ def test_retrieval():
 
         for i, case in enumerate(RETRIEVAL_TEST_CASES, 1):
             query = case["query"]
-            print("\n  [" + str(i) + "] 查询: "" + query + """)
+            print(f'\n  [{i}] 查询: "{query}"')
 
             query_embedding = model.encode(query).tolist()
 
@@ -320,7 +320,7 @@ def test_end_to_end():
             question = case["question"]
             is_negative = case.get("is_negative_test", False)
 
-            print("\n  [" + str(i) + "] 问题: "" + question + """)
+            print(f'\n  [{i}] 问题: "{question}"')
             if is_negative:
                 print_warn("  [负向测试] 知识库应无直接答案")
 

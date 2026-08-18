@@ -24,7 +24,7 @@ class TestBuildPrompt:
         prompt = query_rag.build_prompt("这是参考内容", "用户问题")
         assert "这是参考内容" in prompt
         assert "用户问题" in prompt
-        assert "你是一个专业的金融合规知识助手" in prompt
+        assert "你是一个专业的测试知识助手" in prompt
 
     def test_prompt_cleans_crlf(self, query_rag):
         prompt = query_rag.build_prompt("line1\r\nline2", "Q")

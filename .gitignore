@@ -22,3 +22,6 @@ venv/
 .coverage
 coverage.xml
 htmlcov/
+
+# 日志文件
+*.log
