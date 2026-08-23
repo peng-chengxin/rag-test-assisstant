@@ -24,6 +24,9 @@ TONGYI_MODEL = os.environ.get("TONGYI_MODEL", "qwen-turbo")
 
 CHROMA_PATH = os.environ.get("CHROMA_PATH", "./test_knowledge_db")
 
+# 用于压测或代理：覆盖 LLM 默认 URL，例如 http://127.0.0.1:5001/v1/chat/completions
+LLM_API_URL = os.environ.get("LLM_API_URL", "")
+
 EMBEDDING_MODEL = os.environ.get("EMBEDDING_MODEL", "BAAI/bge-large-zh-v1.5")
 TOP_K = int(os.environ.get("TOP_K", 3))
 
@@ -34,18 +37,18 @@ import json
 
 
 def get_llm_config():
-    """根据选择的提供商返回配置"""
+    """根据选择的提供商返回配置。可通过 LLM_API_URL 覆盖默认 URL（用于 Mock 或代理）。"""
     if LLM_PROVIDER == "siliconflow":
         api_key = SILICONFLOW_API_KEY
-        return {
+        config = {
             "api_key": api_key,
             "model": SILICONFLOW_MODEL,
             "url": "https://api.siliconflow.cn/v1/chat/completions",
             "headers": {"Authorization": f"Bearer {api_key}"}
         }
-    if LLM_PROVIDER == "zhipu":
+    elif LLM_PROVIDER == "zhipu":
         api_key = ZHIPU_API_KEY
-        return {
+        config = {
             "api_key": api_key,
             "model": ZHIPU_MODEL,
             "url": "https://open.bigmodel.cn/api/paas/v4/chat/completions",
@@ -53,7 +56,7 @@ def get_llm_config():
         }
     elif LLM_PROVIDER == "openai":
         api_key = OPENAI_API_KEY
-        return {
+        config = {
             "api_key": api_key,
             "model": OPENAI_MODEL,
             "url": "https://api.openai.com/v1/chat/completions",
@@ -61,7 +64,7 @@ def get_llm_config():
         }
     elif LLM_PROVIDER == "deepseek":
         api_key = DEEPSEEK_API_KEY
-        return {
+        config = {
             "api_key": api_key,
             "model": DEEPSEEK_MODEL,
             "url": "https://api.deepseek.com/v1/chat/completions",
@@ -69,7 +72,7 @@ def get_llm_config():
         }
     elif LLM_PROVIDER == "tongyi":
         api_key = TONGYI_API_KEY
-        return {
+        config = {
             "api_key": api_key,
             "model": TONGYI_MODEL,
             "url": "https://dashscope.aliyuncs.com/api/v1/services/aigc/text-generation/generation",
@@ -77,6 +80,10 @@ def get_llm_config():
         }
     else:
         raise ValueError(f"不支持的 LLM 提供商: {LLM_PROVIDER}")
+
+    if LLM_API_URL:
+        config["url"] = LLM_API_URL
+    return config
 
 
 def ask_llm(question, context):
