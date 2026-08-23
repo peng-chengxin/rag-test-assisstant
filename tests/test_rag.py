@@ -103,7 +103,7 @@ def test_environment():
         print_fail("ChromaDB路径不可写: " + str(e))
         failed += 1
 
-    return passed, failed
+    assert failed == 0, f"失败项数: {failed}"
 
 
 # ==================== 2. 检索层测试 ====================
@@ -177,7 +177,7 @@ def test_retrieval():
         traceback.print_exc()
         failed += 1
 
-    return passed, failed
+    assert failed == 0, f"失败项数: {failed}"
 
 
 # ==================== 3. 生成层测试 ====================
@@ -282,7 +282,7 @@ def test_generation():
             print_fail("生成测试异常: " + str(e))
             failed += 1
 
-    return passed, failed
+    assert failed == 0, f"失败项数: {failed}"
 
 
 # ==================== 4. 端到端测试 ====================
@@ -407,7 +407,7 @@ def test_end_to_end():
         traceback.print_exc()
         failed += 1
 
-    return passed, failed
+    assert failed == 0, f"失败项数: {failed}"
 
 
 # ==================== 5. 负向测试 ====================
@@ -471,7 +471,7 @@ def test_negative_cases():
         print_fail("负向测试异常: " + str(e))
         failed += 1
 
-    return passed, failed
+    assert failed == 0, f"失败项数: {failed}"
 
 
 # ==================== 主入口 ====================

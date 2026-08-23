@@ -55,7 +55,7 @@ def build_prompt(context: str, question: str) -> str:
     context = context.replace('"""', '"')
     
     return f"""<<||<|system|>
-你是一个专业的金融合规知识助手。请严格基于参考信息回答问题，禁止编造。
+你是一个专业的测试知识助手。请严格基于参考信息回答问题，禁止编造。
 
 <<||<|reference|>
 {context}
