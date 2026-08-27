@@ -49,8 +49,7 @@ rag_test_assistant/
 │   └── rag_with_llm.py           # 检索 + LLM 生成回答
 ├── tests/
 │   ├── test_rag.py               # RAG 系统完整测试
-│   ├── test_date.py              # 数据初始化与日期测试
-│   ├── test_lianxi.py            # 练习/验证类测试
+│   ├── test_data.py              # 数据初始化与检索测试
 │   ├── test_json_utils.py        # JSON 工具测试
 │   └── test_query_rag.py         # 查询功能测试
 ├── test_knowledge_db/            # ChromaDB 持久化知识库目录

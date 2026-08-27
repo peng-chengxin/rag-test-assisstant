@@ -117,7 +117,7 @@ def test_retrieval():
     try:
         import chromadb
         from sentence_transformers import SentenceTransformer
-        from test_date import RETRIEVAL_TEST_CASES, init_test_collection
+        from test_data import RETRIEVAL_TEST_CASES, init_test_collection
 
         client = chromadb.PersistentClient(path=CONFIG["chroma_db_path"])
         collection, model = init_test_collection(client, CONFIG["collection_name"])
@@ -303,7 +303,7 @@ def test_end_to_end():
     try:
         import chromadb
         from sentence_transformers import SentenceTransformer
-        from test_date import E2E_TEST_CASES, init_test_collection
+        from test_data import E2E_TEST_CASES, init_test_collection
 
         client = chromadb.PersistentClient(path=CONFIG["chroma_db_path"])
         collection, model = init_test_collection(client, CONFIG["collection_name"])
