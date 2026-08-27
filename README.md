@@ -1,5 +1,7 @@
 # RAG检索系统自动化测试框架
 
+![CI](https://github.com/peng-chengxin/rag-test-assistant/actions/workflows/ci.yml/badge.svg)
+
 基于 RAG（检索增强生成）架构的自动化测试框架，针对大模型应用常见的"检索不准、LLM幻觉"等质量问题，设计并实现了"检索层→生成层→端到端"三层测试方案。
 
 ## 测试分层架构
@@ -242,6 +244,20 @@ pytest tests/
 ```bash
 pytest tests/test_query_rag.py
 ```
+
+### 生成覆盖率报告
+
+```bash
+# 终端覆盖率摘要（默认已配置）
+pytest
+
+# 生成 HTML 报告
+pytest --cov-report=html
+```
+
+报告输出在 `htmlcov/index.html`，可在浏览器中打开查看。
+
+当前轻量测试（跳过 slow/llm/integration）覆盖率约为 **34%**；`api_server.py`、`mock_llm_server.py` 等服务端模块尚未被现有测试覆盖。
 
 说明：
 
